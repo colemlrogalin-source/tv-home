@@ -103,6 +103,14 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .eqnums{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:4px 0 2px}
 .eqnums .big{font-size:24px;font-weight:800}
 .eqnums .rp b{font-size:18px}
+.profit-ticker{display:flex;align-items:baseline;gap:10px 14px;flex-wrap:wrap;margin:2px 0 6px}
+.profit-ticker .pt-lbl{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.profit-ticker .pt-val{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.profit-ticker .pt-alt{font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.profit-ticker .pt-when{font-size:11px;color:var(--mute)}
+.profit-ticker .pt-range{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.profit-ticker .pt-range b{font-size:18px}
+
 .legend{display:flex;gap:6px;margin:4px 0}
 .lgb{height:44px;border:1.4px solid #222;border-radius:22px;background:#fff;font-size:14px;font-weight:600;padding:0 12px;display:flex;align-items:center;gap:6px;cursor:pointer;opacity:.5}
 .lgb.on{opacity:1;background:#fffdf6}
@@ -176,6 +184,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
  <section class="card" id="eq">
   <div class="ch"><h2>Bankroll / Equity</h2><div class="seg" id="rng"></div></div>
   <div class="eqnums" id="eqnums"></div>
+  <div class="profit-ticker" id="eqprofit" aria-live="polite"></div>
   <div class="legend" id="legend"></div>
   <div class="chartw" id="eqc"><div class="tip" id="eqtip"></div></div>
   <div class="hint" id="eqhint"></div>
@@ -400,11 +409,30 @@ function renderEq(){
  const wrap=$('eqc'),tip=$('eqtip');wrap.querySelectorAll('svg,.nd').forEach(n=>n.remove());tip.classList.remove('on');
  const rp=L&&L.ranges?L.ranges[RANGE]:null,k=L?L.kpis||{}:{};
  $('eqnums').innerHTML=`<span class="big">${N('eq_bal',k.balance?.value,'money',F.money(k.balance?.value))}</span><span class="mute">Kalshi Equity</span><span class="rp">${esc((RANGES.find(r=>r[0]===RANGE)||[])[1]||'')} P&amp;L <b class="${cls(rp&&rp.pnl)}">${rp?F.signed(rp.pnl):'no data'}</b>${rp&&fin(rp.pct)?` <span class="${cls(rp.pct)}">${rp.pct>0?'+':''}${(+rp.pct).toFixed(1)}%</span>`:''}</span>`;
+ const liveProfit=fin(k.profit?.value)?+k.profit.value:(fin(k.balance?.value)&&fin(k.net_invested?.value)?+k.balance.value-+k.net_invested.value:null);
+ const rangeDelta=rp&&fin(rp.pnl)?+rp.pnl:null,ni=fin(k.net_invested?.value)?+k.net_invested.value:null,rangeName=(RANGES.find(r=>r[0]===RANGE)||[])[1]||'';
+ let eqPts=null;
+ const otherTxt=v=>!fin(v)?'no data':MODE==='U'?((+v>0?'+':+v<0?'−':'')+c2.format(Math.abs(+v))):uTxt(v,true);
+ function paintEqProfit(atT){
+  const host=$('eqprofit');if(!host)return;
+  let v=liveProfit,when=null;
+  if(atT!=null&&Number.isFinite(atT)&&eqPts&&eqPts.length&&fin(ni)){
+   let row=null;for(const p of eqPts){if(p[0]<=atT)row=p;else break}
+   if(row){v=row[1]-ni;when=atT}
+  }
+  const primary=fin(v)?F.signed(v):'no data',secondary=fin(v)?otherTxt(v):'';
+  const valHtml=fin(v)?(when==null?N('eq_profit',v,'signed',primary):primary):'no data';
+  const whenHtml=when!=null?`<span class="pt-when">at ${esc(etD(when))}, ${esc(etT(when))} ET</span>`:'';
+  const rangeHtml=rangeDelta==null||!fin(rangeDelta)?`<span class="pt-range">${esc(rangeName)} change <span class="nd">no data</span></span>`:`<span class="pt-range">${esc(rangeName)} change <b class="${cls(rangeDelta)}">${F.signed(rangeDelta)}</b> <span class="pt-alt">${otherTxt(rangeDelta)}</span></span>`;
+  host.innerHTML=`<span class="pt-lbl">Profit</span><span class="pt-val ${cls(v)}">${valHtml}</span>${secondary?`<span class="pt-alt">${secondary}</span>`:''}${whenHtml}${rangeHtml}`;
+ }
+ paintEqProfit(null);
  if(!H||!Array.isArray(H.equity)||H.equity.length<2){wrap.insertAdjacentHTML('beforeend','<div class="nd">no data</div>');$('eqhint').textContent='';return}
  const mins=(RANGES.find(r=>r[0]===RANGE)||[0,0,1440])[2];
  const eqAll=H.equity.map(([t,b])=>[TT(t),+b]).filter(p=>Number.isFinite(p[0]));
  const t1=eqAll[eqAll.length-1][0],w0=Number.isFinite(mins)?t1-mins*6e4:eqAll[0][0];
  const eq=eqAll.filter(p=>p[0]>=w0),cp=(H.cash_profit||[]).map(([t,v])=>[TT(t),+v]).filter(p=>Number.isFinite(p[0])&&p[0]>=w0&&p[0]<=t1+6e4);
+ eqPts=eq;
  const series=[];if(SHOW.bal)series.push({k:'bal',pts:eq,c:'#111'});if(SHOW.cp&&cp.length)series.push({k:'cp',pts:cp,c:'#a05712'});
  if(!series.length||eq.length<2){wrap.insertAdjacentHTML('beforeend','<div class="nd">'+(eq.length<2?'no data for this range':'Turn a line on above')+'</div>');return}
  const W=Math.max(280,wrap.clientWidth),Hh=Math.round(Math.min(230,Math.max(170,W*0.5))),PL=4,PR=66,PT=10,PB=24;
@@ -420,7 +448,7 @@ function renderEq(){
  const base=SHOW.bal?eq:cp,xs=base.map(p=>X(p[0]));
  const near=(arr,t)=>{let lo2=0,hi2=arr.length-1;while(lo2<hi2){const m=(lo2+hi2)>>1;if(arr[m][0]<t)lo2=m+1;else hi2=m}const c=arr[lo2],p=arr[Math.max(0,lo2-1)];return Math.abs(p[0]-t)<Math.abs(c[0]-t)?p:c};
  const atOrBefore=(arr,t)=>{let r=null;for(const p of arr){if(p[0]<=t)r=p;else break}return r};
- bindTip(wrap,tip,svg,xs,i=>{const t=base[i][0],e=SHOW.bal?near(eq,t):null,c=SHOW.cp?atOrBefore(cp,t):null;return `<b>${esc(etD(t))}, ${esc(etT(t))} ET</b>`+(e?`<br>Kalshi Equity <b>${F.money(e[1])}</b>`:'')+(c?`<br>Cash Profit <b class="${cls(c[1])}">${F.signed(c[1])}</b>`:'')},i=>{const lx=svg.querySelector('#eqx'),dd=svg.querySelector('#eqd');if(i<0){lx.setAttribute('visibility','hidden');dd.setAttribute('visibility','hidden');return}const p=base[i];lx.setAttribute('x1',X(p[0]));lx.setAttribute('x2',X(p[0]));lx.setAttribute('visibility','visible');dd.setAttribute('cx',X(p[0]));dd.setAttribute('cy',Y(p[1]));dd.setAttribute('visibility','visible')});
+ bindTip(wrap,tip,svg,xs,i=>{const t=base[i][0],e=SHOW.bal?near(eq,t):null,c=SHOW.cp?atOrBefore(cp,t):null;return `<b>${esc(etD(t))}, ${esc(etT(t))} ET</b>`+(e?`<br>Kalshi Equity <b>${F.money(e[1])}</b>`:'')+(c?`<br>Cash Profit <b class="${cls(c[1])}">${F.signed(c[1])}</b>`:'')},i=>{const lx=svg.querySelector('#eqx'),dd=svg.querySelector('#eqd');if(i<0){lx.setAttribute('visibility','hidden');dd.setAttribute('visibility','hidden');paintEqProfit(null);return}const p=base[i];lx.setAttribute('x1',X(p[0]));lx.setAttribute('x2',X(p[0]));lx.setAttribute('visibility','visible');dd.setAttribute('cx',X(p[0]));dd.setAttribute('cy',Y(p[1]));dd.setAttribute('visibility','visible');paintEqProfit(p[0])});
  $('eqhint').textContent='Tap or drag on the chart for values · history as of '+hm(H.generated_at)+' ET';
 }
 function renderDaily(){

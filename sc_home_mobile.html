@@ -3683,14 +3683,14 @@ window.sfSetSlice=setSlice;
 .v4-card h2{margin:0 0 6px;font-size:15px}
 .v4-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .v4-h span{font-size:11px;color:#555}
-.v4-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.v4-g3{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .v4-g{border:1px solid #d8d2c2;border-radius:8px;padding:8px 10px;background:#faf7ef;min-width:0}
 .v4-lb{font-size:12px;font-weight:700;color:#333}
 .v4-big{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;margin:2px 0}
 .v4-sub{font-size:11.5px;color:#444;line-height:1.35;margin-top:3px}
 .v4-track{height:9px;border-radius:5px;background:#e6e0d2;overflow:hidden;margin-top:6px}
 .v4-track i{display:block;height:100%;border-radius:5px;transition:width .6s ease}
-.v4-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.v4-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .v4-tw{overflow-x:auto}
 .v4-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
 .v4-tbl th,.v4-tbl td{padding:4px 6px;border-bottom:1px solid #e3ddcf;text-align:left;white-space:nowrap}
@@ -3711,6 +3711,8 @@ window.sfSetSlice=setSlice;
 #gpt main.dash[data-sf]{display:flex!important;flex-direction:column;overflow-y:auto!important}
 #gpt main.dash[data-sf]>.r1,#gpt main.dash[data-sf]>.r2{flex:none}
 @media (max-width:700px){.v4-g3,.v4-grid{grid-template-columns:minmax(0,1fr)}.v4-big{font-size:22px}}
+#v4-top{grid-column:1/-1;margin:6px 0 2px}
+#v4-top .v4-gauges{margin:0}
 </style>
 <script id="v4-script">window.V4_KIND='desktop';
 /* v4.0 panels (Dec 28, additive). Reads slices.v4 from the dashboard/phone feed. No hardcoded numbers. */
@@ -3825,19 +3827,23 @@ function apply(){
  var slice=currentSlice();
  var host=null;
  if(KIND==='phone'){
-  if(slice==='all'){var old=document.getElementById('v4-root');if(old)old.remove();lastHtml='';return}
+  if(slice==='all'){var old=document.getElementById('v4-root');if(old)old.remove();var ot=document.getElementById('v4-top');if(ot)ot.remove();lastHtml='';return}
   host=document.getElementById('sf-panel'); if(!host)return;
  } else {
   if(!homeOk())return;
   var main=document.querySelector('#gpt main.dash'); if(!main)return;
-  if(slice==='all'){var old2=document.getElementById('v4-root');if(old2)old2.remove();lastHtml='';labelFix();return}
+  if(slice==='all'){var old2=document.getElementById('v4-root');if(old2)old2.remove();var ot2=document.getElementById('v4-top');if(ot2)ot2.remove();lastHtml='';labelFix();return}
   host=main;
  }
  var root=document.getElementById('v4-root');
  if(!root||root.parentElement!==host){if(root)root.remove();root=document.createElement('div');root.id='v4-root';host.appendChild(root);lastHtml=''}
- else if(root!==host.lastElementChild){host.appendChild(root)}
- var html=build(v,slice)+'|'+isU();
- if(html!==lastHtml){root.innerHTML=build(v,slice);lastHtml=html}
+ var top=document.getElementById('v4-top');
+ if(slice==='sports'){
+  if(!top||top.parentElement!==host){if(top)top.remove();top=document.createElement('div');top.id='v4-top';var hd=host.querySelector(KIND==='phone'?'.sf-kpis':'.hd');if(KIND==='phone'){if(hd)host.insertBefore(top,hd)}else if(hd)hd.insertAdjacentElement('afterend',top);else host.insertBefore(top,host.firstChild)}
+ } else if(top){top.remove();top=null}
+ if(root!==host.lastElementChild){host.appendChild(root)}
+ var html=build(v,slice)+'|'+isU()+'|'+slice;
+ if(html!==lastHtml){var full=build(v,slice);if(top){top.innerHTML=gauges(v);var qi=full.indexOf('<div class="v4-grid"');root.innerHTML=qi>=0?full.slice(qi):full}else root.innerHTML=full;lastHtml=html}
  labelFix();
 }
 function homeOk(){return !location.hash||location.hash==='#/'}

@@ -489,5 +489,114 @@ let rz=null;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{r
 render();refresh(true);schedule();
 })();
 </script>
+<style id="sf-style">
+#sf-seg{display:flex;gap:3px;padding:3px;margin:6px 0 8px;border:1px solid rgba(128,128,128,.35);border-radius:12px;background:rgba(128,128,128,.08)}
+#sf-seg button{flex:1;border:0;border-radius:9px;padding:7px 6px;font:inherit;font-size:13px;font-weight:700;background:transparent;color:inherit;opacity:.65;cursor:pointer;white-space:nowrap}
+#sf-seg button[aria-pressed=true]{opacity:1;background:#1f3b63;color:#f2f8ff}
+#sf-seg button[data-sf=sports][aria-pressed=true]{background:#176b42}
+#sf-seg button[data-sf=non_sports][aria-pressed=true]{background:#7a5a1f}
+.sf-hide{display:none!important}
+#sf-panel{margin-top:8px}
+#sf-panel .card{margin-bottom:10px}
+#sf-panel h2{margin:0 0 6px;font-size:15px}
+.sf-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.sf-k{border:1px solid rgba(128,128,128,.3);border-radius:12px;padding:9px 10px}
+.sf-k .lb{font-size:11.5px;opacity:.7;font-weight:600}
+.sf-k .v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+.sf-k .s{font-size:11.5px;opacity:.8;margin-top:2px;line-height:1.3}
+.sf-row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid rgba(128,128,128,.2);font-size:13px}
+.sf-row span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sf-row b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.sf-bar{display:grid;grid-template-columns:84px 1fr 70px;gap:6px;align-items:center;font-size:12.5px;margin:4px 0}
+.sf-bar i{display:block;height:10px;border-radius:3px}
+.sf-bar b{text-align:right;font-variant-numeric:tabular-nums}
+.sf-src{font-size:10.5px;opacity:.65;margin-top:6px;line-height:1.35}
+.sf-tag{font-size:10px;padding:1px 5px;border-radius:5px;background:rgba(128,128,128,.18);margin-left:4px}
+.pos{color:#1f9d55}.neg{color:#d9364a}
+</style>
+<script id="sf-script">
+(function(){
+'use strict';
+var cur='all',LABEL={all:'All',sports:'Sports',non_sports:'Stocks'};
+try{var q=new URLSearchParams(location.search).get('slice');if(q&&/^(all|sports|non_sports)$/.test(q))cur=q;else{var s=localStorage.getItem('sf-slice');if(s&&/^(all|sports|non_sports)$/.test(s))cur=s}}catch(e){}
+var FULL={all:'All',sports:'Sports',non_sports:'Stocks / Non-Sports'};
+var lastSig='',wasSlice=false;
+function fin(v){return v!=null&&v!==''&&isFinite(+v)}
+function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function unit(){return +(typeof L!=='undefined'&&L&&L.unit_usd)||50}
+function isU(){return typeof MODE!=='undefined'&&MODE==='U'}
+function money(v,signed){if(!fin(v))return 'no data';var n=+v,a=Math.abs(n),sg=n<0?'−':(signed&&n>0?'+':'');if(isU())return sg+(Math.round(a/unit()*100)/100).toFixed(2)+'u';return sg+'$'+a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function cls(v){return !fin(v)||Math.round(+v*100)===0?'':+v>0?'pos':'neg'}
+function pct(v){return fin(v)?(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+'%':'no data'}
+function seg(){
+ var el=document.getElementById('sf-seg');
+ if(!el){el=document.createElement('div');el.id='sf-seg';el.setAttribute('role','group');el.setAttribute('aria-label','Sports or Stocks filter');
+  el.innerHTML=['all','sports','non_sports'].map(function(k){return '<button type="button" data-sf="'+k+'">'+LABEL[k]+'</button>'}).join('');
+  el.addEventListener('click',function(ev){var b=ev.target.closest('button[data-sf]');if(!b)return;cur=b.dataset.sf;try{localStorage.setItem('sf-slice',cur)}catch(e){}lastSig='';apply()});
+  var top=document.querySelector('.top');top.parentNode.insertBefore(el,top.nextSibling);
+ }
+ el.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.sf===cur))});
+}
+function chart(series){
+ var W=340,H=170,pl=52,pr=8,pt=10,pb=22;
+ if(!series||!series.length)return '<div class="sf-src">no data</div>';
+ var pts=series.map(function(p){return [p[0],+p[1]]});
+ var ys=pts.map(function(p){return isU()?p[1]/unit():p[1]});ys.push(0);
+ var mn=Math.min.apply(null,ys),mx=Math.max.apply(null,ys);if(mn===mx){mn-=1;mx+=1}
+ var pad=(mx-mn)*0.08;mn-=pad;mx+=pad;
+ var X=function(i){return pl+(W-pl-pr)*(pts.length===1?0.5:i/(pts.length-1))};
+ var Y=function(v){return pt+(H-pt-pb)*(1-(v-mn)/(mx-mn))};
+ var path=pts.map(function(p,i){return (i?'L':'M')+X(i).toFixed(1)+' '+Y(ys[i]).toFixed(1)}).join(' ');
+ var last=ys[ys.length-1],col=last>=0?'#1f9d55':'#d9364a';
+ var lab=function(v){return isU()?v.toFixed(1)+'u':(v<0?'−$':'$')+Math.abs(v).toFixed(0)};
+ var ticks=[mn+pad,(mn+mx)/2,mx-pad].map(function(v){return '<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" stroke="rgba(128,128,128,.3)"/><text x="'+(pl-5)+'" y="'+(Y(v)+3.5).toFixed(1)+'" text-anchor="end" font-size="10" fill="currentColor" opacity=".7">'+lab(v)+'</text>'}).join('');
+ return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto;display:block">'+ticks+'<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(0).toFixed(1)+'" y2="'+Y(0).toFixed(1)+'" stroke="currentColor" stroke-opacity=".45" stroke-dasharray="3 3"/><path d="'+path+'" fill="none" stroke="'+col+'" stroke-width="2.2" stroke-linejoin="round"/>'+
+  '<text x="'+pl+'" y="'+(H-6)+'" font-size="10" fill="currentColor" opacity=".7">'+esc(String(pts[0][0]).slice(5))+'</text><text x="'+(W-pr)+'" y="'+(H-6)+'" text-anchor="end" font-size="10" fill="currentColor" opacity=".7">'+esc(String(pts[pts.length-1][0]).slice(5))+'</text></svg>';
+}
+function todayPnl(sl){
+ var t=(typeof L!=='undefined'&&L&&L.today)||new Date().toISOString().slice(0,10);
+ var d=(sl.daily_pnl||[]).filter(function(x){return x.day===t})[0];
+ return d?d.pnl:0;
+}
+function render(S,sl){
+ var p=document.getElementById('sf-panel');
+ if(!p){p=document.createElement('div');p.id='sf-panel';var seg0=document.getElementById('sf-seg');seg0.parentNode.insertBefore(p,seg0.nextSibling)}
+ var td=todayPnl(sl);
+ var h='<div class="sf-kpis">'+
+  '<div class="sf-k"><div class="lb">'+esc(FULL[cur])+' trading P&amp;L</div><div class="v '+cls(sl.total_pnl)+'">'+money(sl.total_pnl,true)+'</div><div class="s">realized <b class="'+cls(sl.realized_pnl)+'">'+money(sl.realized_pnl,true)+'</b> · open <b class="'+cls(sl.unrealized_pnl)+'">'+money(sl.unrealized_pnl,true)+'</b></div></div>'+
+  '<div class="sf-k"><div class="lb">Today’s realized P&amp;L</div><div class="v '+cls(td)+'">'+money(td,true)+'</div><div class="s">closed today (ET)</div></div>'+
+  '<div class="sf-k"><div class="lb">Record · ROI</div><div class="v">'+sl.wins+'W–'+sl.losses+'L</div><div class="s">ROI <b class="'+cls(sl.roi_pct)+'">'+pct(sl.roi_pct)+'</b> · '+sl.settled_count+' closed</div></div>'+
+  '<div class="sf-k"><div class="lb">At risk</div><div class="v">'+money(sl.at_risk)+'</div><div class="s">'+sl.open_count+' open · value '+money(sl.positions_value)+'</div></div>'+
+ '</div>';
+ h+='<section class="card"><h2>Cumulative '+esc(FULL[cur])+' trading P&amp;L</h2>'+chart(sl.cum_pnl)+'<div class="sf-src">Realized by close day · ends at '+money(sl.realized_pnl,true)+'</div></section>';
+ h+='<section class="card"><h2>Open · '+esc(FULL[cur])+'</h2>'+(sl.open_positions.length?sl.open_positions.map(function(o){return '<div class="sf-row" title="'+esc(o.ticker)+'"><span>'+esc(o.label||o.ticker)+'<span class="sf-tag">'+esc(o.league)+'</span></span><b>'+money(o.cost)+' · <span class="'+cls(o.upnl)+'">'+money(o.upnl,true)+'</span></b></div>'}).join(''):'<div class="sf-src">no open positions</div>')+'</section>';
+ var groups=(sl.by_group||[]).filter(function(g){return g.n>0});var gm=Math.max.apply(null,groups.map(function(g){return Math.abs(g.pnl)}).concat([1]));
+ h+='<section class="card"><h2>P&amp;L by '+(cur==='sports'?'sport':'market')+' · realized</h2>'+groups.map(function(g){return '<div class="sf-bar"><span>'+esc(g.k)+'</span><span style="display:flex;justify-content:'+(g.pnl<0?'flex-end':'flex-start')+'"><i style="width:'+(Math.abs(g.pnl)/gm*50).toFixed(1)+'%;background:'+(g.pnl>=0?'#1f9d55':'#d9364a')+'"></i></span><b class="'+cls(g.pnl)+'">'+money(g.pnl,true)+'</b></div>'}).join('')+'</section>';
+ h+='<section class="card"><h2>Recent results · '+esc(FULL[cur])+'</h2>'+sl.recent_results.slice(0,10).map(function(r){return '<div class="sf-row"><span><b class="'+(r.result==='W'?'pos':'neg')+'">'+esc(r.result)+'</b> '+esc(r.label||r.ticker)+'</span><b class="'+cls(r.pnl)+'">'+money(r.pnl,true)+'</b></div>'}).join('')+'</section>';
+ h+='<div class="sf-src">Source: '+esc(S.source||'')+' · as of '+esc(S.as_of||'')+' ET. Trading P&amp;L = realized (settlements + paired closes) + open positions. Deposits/withdrawals are account-level and stay in All.</div>';
+ if(p.innerHTML!==h)p.innerHTML=h;
+}
+function originals(){return ['kpis','more','bets'].map(function(i){return document.getElementById(i)}).concat([document.querySelector('.duo')]).filter(Boolean)}
+function apply(){
+ seg();
+ var Ld=SFD;
+ var S=Ld&&Ld.slices;
+ if(cur==='all'){
+  originals().forEach(function(n){n.classList.remove('sf-hide')});
+  var p=document.getElementById('sf-panel');if(p)p.remove();
+  wasSlice=false;return
+ }
+ originals().forEach(function(n){n.classList.add('sf-hide')});
+ if(!S||!S[cur]){var p=document.getElementById('sf-panel');if(!p){p=document.createElement('div');p.id='sf-panel';var s0=document.getElementById('sf-seg');s0.parentNode.insertBefore(p,s0.nextSibling)}p.innerHTML='<section class="card"><div class="sf-src">no data: slices not in the phone feed yet</div></section>';return}
+ var sig=JSON.stringify([cur,S.as_of,Ld.built_at,isU()]);
+ render(S,S[cur]);lastSig=sig;
+}
+var SFD=null;
+function sfLoad(){var src=(typeof SRC!=='undefined'&&SRC)?SRC:null;var u=src?src+'/sc_home.json?t='+Date.now():'https://raw.githubusercontent.com/colemlrogalin-source/tv-home/schome/sc_home.json?t='+Date.now();
+ fetch(u,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){SFD=j;apply()}}).catch(function(){})}
+setInterval(apply,1000);setInterval(sfLoad,15000);sfLoad();apply();
+window.sfSetSlice=function(k){cur=k;apply()};
+})();
+</script>
 </body>
 </html>

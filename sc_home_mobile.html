@@ -4015,3 +4015,12 @@ addEventListener('pageshow',function(e){if(e.persisted)tick()});
 })();
 </script>
 </body></html>
+<style id="v4-mobile-portrait-late">
+@media (orientation:portrait) and (max-width:700px){
+ #gpt .r1{grid-template-columns:minmax(0,1fr)!important}
+ #gpt .r1 .duo{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px}
+ #gpt .r1>.box{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px}
+ #gpt .r1 .box,#gpt .r1 .duo>a{min-width:0!important;overflow:visible!important}
+ #gpt .r1 .num{white-space:nowrap!important}
+}
+</style>

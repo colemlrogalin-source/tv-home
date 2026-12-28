@@ -3557,6 +3557,17 @@ next?.focus({preventScroll:true});return}const open=root.querySelector('.lyr.ope
 #gpt .sf-two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #gpt .sf-scroll{overflow:auto;max-height:100%}
 </style>
+<style id="sf-style2">
+#gpt .top .title{white-space:nowrap}
+#gpt .top .title span{white-space:nowrap}
+#sf-seg button{white-space:nowrap}
+#sf-seg{flex-shrink:0}
+#gpt .hd .per .sf-note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:760px;margin:0}
+#gpt .sf-tbl td{max-width:210px}
+#gpt .sf-tbl td.n,#gpt .sf-tbl th.n{max-width:none}
+#gpt #sf-daily{height:170px}
+#gpt #sf-cum{height:240px}
+</style>
 <script id="sf-script">
 (function(){
 'use strict';
@@ -3620,13 +3631,13 @@ function render(d,S,sl){
  var per=hd&&hd.querySelector('.per');if(per)per.innerHTML='<span class="sf-note" title="'+src+'">'+esc(LABEL[cur])+' · realized from Kalshi settlements + paired closes, plus open positions · deposits/withdrawals are account-level</span>';
  var html='';
  html+='<div class="r1"><div class="box duo"><div title="'+src+'"><div class="lb">'+esc(LABEL[cur])+' trading P&amp;L</div><div class="num '+cls(tot)+'">'+money(tot,true)+'</div><div class="sf-note">realized <b class="'+cls(sl.realized_pnl)+'">'+money(sl.realized_pnl,true)+'</b> · open <b class="'+cls(sl.unrealized_pnl)+'">'+money(sl.unrealized_pnl,true)+'</b></div></div>'+
-  '<div title="'+src+'"><div class="lb">Record · ROI</div><div class="num c">'+wl+'</div><div class="sf-note">ROI <b class="'+cls(sl.roi_pct)+'">'+(fin(sl.roi_pct)?(sl.roi_pct>0?'+':'')+sl.roi_pct+'%':'no data')+'</b> on '+money(sl.wagered)+' wagered · '+sl.settled_count+' closed'+(sl.paired_closes?' ('+sl.paired_closes+' paired closes)':'')+'</div></div></div>'+
+  '<div title="'+src+'"><div class="lb">Record · ROI</div><div class="num c">'+wl+'</div><div class="sf-note">ROI <b class="'+cls(sl.roi_pct)+'">'+(fin(sl.roi_pct)?(sl.roi_pct>0?'+':sl.roi_pct<0?'−':'')+Math.abs(sl.roi_pct).toFixed(2)+'%':'no data')+'</b> on '+money(sl.wagered)+' wagered · '+sl.settled_count+' closed'+(sl.paired_closes?' ('+sl.paired_closes+' paired closes)':'')+'</div></div></div>'+
   '<div class="sm"><div class="box"><div class="lb">Open '+esc(cur==='sports'?'sports bets':'positions')+'</div><div class="num c">'+sl.open_count+'</div></div><div class="box"><div class="lb">At risk</div><div class="num c">'+money(sl.at_risk)+'</div></div><div class="ex">Positions value <b>'+money(sl.positions_value)+'</b> · unrealized <b class="'+cls(sl.unrealized_pnl)+'">'+money(sl.unrealized_pnl,true)+'</b> · as of '+esc(S.open_as_of||'')+' ET</div></div></div>';
  html+='<div class="r2"><div class="box eq"><div class="eh"><h2>Cumulative '+esc(LABEL[cur])+' trading P&amp;L · realized by close day</h2><span class="gspan">ends at realized '+money(sl.realized_pnl,true)+'</span></div><div class="chart" id="sf-cum" style="min-height:220px"></div><div class="sf-note" title="'+src+'">Source: '+src+'</div></div>'+
   '<div class="col"><div class="box"><h2>Open positions · '+esc(LABEL[cur])+'</h2><div class="sf-scroll">'+(sl.open_positions.length?'<table class="sf-tbl"><tr><th>Position</th><th class=n>Cost</th><th class=n>Value</th><th class=n>Unreal.</th></tr>'+sl.open_positions.map(function(o){return '<tr title="'+esc(o.ticker)+' · value: '+esc(o.value_source)+'"><td>'+esc(o.label||o.ticker)+' <span class="sf-tag">'+esc(o.league)+'</span></td><td class=n>'+money(o.cost)+'</td><td class=n>'+money(o.value)+'</td><td class="n '+cls(o.upnl)+'">'+money(o.upnl,true)+'</td></tr>'}).join('')+'</table>':'<span class="nd">no open positions</span>')+'</div></div></div></div>';
  var groups=(sl.by_group||[]).filter(function(g){return g.n>0});var gmax=Math.max.apply(null,groups.map(function(g){return Math.abs(g.pnl)}).concat([1]));
  html+='<div class="r3"><div class="box cht"><h2>P&amp;L by '+(cur==='sports'?'sport':'market')+' · realized</h2><div class="sf-bars" style="margin-top:6px">'+groups.map(function(g){var w=Math.abs(g.pnl)/gmax*100;return '<div class="sf-bar" title="'+g.n+' closed · '+g.w+'W–'+g.l+'L · wagered '+money(g.wagered)+'"><span>'+esc(g.k)+'</span><span style="display:flex;justify-content:'+(g.pnl<0?'flex-end':'flex-start')+';background:linear-gradient(90deg,transparent 49.8%,#2a3a55 49.8%,#2a3a55 50.2%,transparent 50.2%)"><i style="width:'+(w/2).toFixed(1)+'%;background:'+(g.pnl>=0?'#3ddc84':'#ff5c6c')+'"></i></span><b class="'+cls(g.pnl)+'">'+money(g.pnl,true)+'</b><span style="color:#8fa1ba">'+g.w+'–'+g.l+'</span></div>'}).join('')+'</div></div>'+
-  '<div class="col"><div class="box cht"><h2>Daily P&amp;L · last 14 close days</h2><div class="ch" id="sf-daily" style="min-height:170px"></div></div>'+
+  '<div class="col"><div class="box cht"><h2>Daily P&amp;L · last 14 close days</h2><div class="ch" id="sf-daily" style="height:170px"></div></div>'+
   '<div class="box"><h2>Recent results</h2><div class="sf-scroll"><table class="sf-tbl">'+sl.recent_results.slice(0,6).map(function(r){return '<tr title="'+esc(r.ticker)+' · '+esc(r.closed_at)+' ET"><td><span class="sf-tag" style="background:'+(r.result==='W'?'#a7f3c9':'#fca5b0')+';color:#0a0a0a">'+esc(r.result)+'</span></td><td>'+esc(r.label||r.ticker)+'</td><td class="n '+cls(r.pnl)+'">'+money(r.pnl,true)+'</td></tr>'}).join('')+'</table></div></div></div></div>';
  // keep hd, replace the rows
  main.querySelectorAll('.r1,.r2,.r3,.sf-missing').forEach(function(n){n.remove()});

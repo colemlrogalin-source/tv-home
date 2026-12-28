@@ -3792,13 +3792,17 @@ function live(L, slice){
 }
 function clv(c){
  var h='<section class="v4-card"><h2>CLV &amp; conviction-tier ROI</h2>';
- if(!c||c.status!=='ok'){h+='<div class="v4-empty">'+esc((c&&c.message)||'Awaiting CLV / conviction data in placed.csv')+'</div><div class="v4-src">Panel is wired to placed.csv columns conviction_score, fair_price, closing_price, clv_c and fills in automatically once they are populated.'+(c&&c.reason?' ('+esc(c.reason)+')':'')+'</div>'}
+ if(!c||c.status!=='ok'){h+='<div class="v4-empty">'+esc((c&&c.message)||'Awaiting CLV / conviction data in placed.csv')+'</div><div class="v4-src">Panel is wired to placed.csv columns conviction_score, fair_price, edge_c, closing_price, clv_c and fills in automatically once they are populated.'+(c&&c.reason?' ('+esc(c.reason)+')':'')+'</div>'}
  else{
   var k=c.clv||{};
-  h+='<div class="v4-pm"><span>Avg CLV <b>'+(fin(k.avg_clv_c)?(+k.avg_clv_c).toFixed(2)+'\u00a2':'no data')+'</b> \u00b7 '+(k.n||0)+' bets \u00b7 '+(k.positive_n||0)+' positive / '+(k.negative_n||0)+' negative</span></div>';
+  function cents(v){return fin(v)?((+v>0?'+':'')+(+v).toFixed(2)+'\u00a2'):'\u2014'}
+  h+='<div class="v4-pm"><span>Avg CLV <b class="'+cls(k.avg_clv_c)+'">'+cents(k.avg_clv_c)+'</b> \u00b7 '+(k.n||0)+' bets with clv_c</span><span>Beat close <b>'+pct(k.pct_beating_close)+'</b> \u00b7 Push close <b>'+pct(k.pct_push_close)+'</b></span></div>';
+  var bs=k.by_sport||{}, sk=Object.keys(bs);
+  if(sk.length){h+='<table class="v4-tbl"><tr><th>CLV by sport</th><th class="n">N</th><th class="n">Avg CLV</th><th class="n">Beat close</th></tr>'+sk.map(function(s){var b=bs[s]||{};return '<tr><td>'+esc(s)+'</td><td class="n">'+(b.count_with_clv==null?'\u2014':b.count_with_clv)+'</td><td class="n '+cls(b.avg_clv_c)+'">'+cents(b.avg_clv_c)+'</td><td class="n">'+pct(b.pct_beating_close)+'</td></tr>'}).join('')+'</table>'}
   var rows=c.conviction_tiers||[];
-  if(rows.length){h+='<table class="v4-tbl"><tr><th>Tier</th><th class="n">N</th><th class="n">W\u2013L</th><th class="n">Stake</th><th class="n">P&amp;L</th><th class="n">ROI</th></tr>'+rows.map(function(r){return '<tr><td>'+esc(r.k)+'</td><td class="n">'+r.n+'</td><td class="n">'+r.w+'\u2013'+r.l+'</td><td class="n">'+money(r.stake)+'</td><td class="n '+cls(r.pnl)+'">'+money(r.pnl,true)+'</td><td class="n '+cls(r.roi_pct)+'">'+pct(r.roi_pct)+'</td></tr>'}).join('')+'</table>'}
-  else h+='<div class="v4-empty">Awaiting CLV / conviction data in placed.csv</div>';
+  if(rows.length){h+='<table class="v4-tbl"><tr><th>Conviction tier</th><th class="n">N</th><th class="n">W\u2013L</th><th class="n">Risk</th><th class="n">P&amp;L</th><th class="n">ROI</th><th class="n">Avg CLV</th></tr>'+rows.map(function(r){var z=!r.n;return '<tr><td>'+esc(r.k)+'</td><td class="n">'+r.n+'</td><td class="n">'+r.w+'\u2013'+r.l+'</td><td class="n">'+(z?'\u2014':money(r.risk))+'</td><td class="n '+(z?'':cls(r.pnl))+'">'+(z?'\u2014':money(r.pnl,true))+'</td><td class="n '+(z?'':cls(r.roi_pct))+'">'+(z?'\u2014':pct(r.roi_pct))+'</td><td class="n '+cls(r.avg_clv_c)+'">'+cents(r.avg_clv_c)+'</td></tr>'}).join('')+'</table>'}
+  if(c.conviction_scored_n===0)h+='<div class="v4-src">conviction_score is empty on every row, so all bets sit in unscored.</div>';
+  h+='<div class="v4-src">Source: '+esc(c.source||'')+(c.as_of?' \u00b7 as of '+esc(c.as_of):'')+' \u00b7 '+esc(c.units||'cents; clv_c positive = beat the close')+'</div>';
  }
  return h+'</section>'
 }

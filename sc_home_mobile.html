@@ -712,6 +712,40 @@ a.sp-bar-row:hover,a.sp-stake-row:hover{background:#1d2b43;color:#fff}
 #gpt .r1 .sm>.box:nth-child(2){background:#f4ede0}
 @media(max-width:720px){.result-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
+<style id="v4-mobile-portrait">
+@media (orientation:portrait) and (max-width:700px){
+ #gpt .dash{display:flex!important;flex-direction:column!important;grid-template-columns:none!important}
+ #gpt .r1{grid-template-columns:minmax(0,1fr)!important}
+ #gpt .r1 .duo{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px}
+ #gpt .r1 .sm{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:6px}
+ #gpt .r1 .sm .ex{grid-column:1/-1;white-space:normal!important}
+ #gpt .r1 .box,#gpt .sm .box{min-width:0!important;overflow:visible!important}
+ #gpt .num{font-size:24px!important;white-space:nowrap!important}
+ #gpt .sm .num{font-size:22px!important}
+ #gpt .lb,#gpt .sm .lb{white-space:normal!important;overflow:visible!important;font-size:13px!important}
+ #gpt .sf-note{white-space:normal!important;overflow:visible!important;max-width:100%!important}
+ #gpt .top{flex-wrap:wrap!important}
+ #gpt .title{white-space:normal!important}
+ #sf-seg{flex-wrap:wrap}
+ #gpt .r2>.box.eq{min-height:260px!important}
+ #gpt #geq,#gpt #sf-cum{min-height:220px!important;height:auto!important}
+ #scm-rot{display:none!important}
+}
+</style>
+<style id="v4-mobile-fit">
+@media (orientation:portrait) and (max-width:700px){
+ #gpt .topr{flex-wrap:wrap!important;max-width:100%!important;width:100%!important;gap:6px!important}
+ #gpt .topr>*{max-width:100%!important}
+ #gpt #sf-seg{flex-shrink:1!important;flex-wrap:wrap!important}
+ #gpt .topr nav.tabs{flex-wrap:wrap!important;white-space:normal!important}
+ #gpt .v4-tbl{font-size:10.5px!important}
+ #gpt .v4-tbl th,#gpt .v4-tbl td{padding:3px 3px!important}
+ #gpt .v4-tbl th{letter-spacing:0!important;font-size:9px!important}
+ #gpt .v4-tbl td:first-child,#gpt .v4-tbl th:first-child{white-space:normal!important}
+}
+
+@media (max-width:480px){#gpt .v4-tbl th, #gpt .v4-tbl td{padding-left:2px!important;padding-right:2px!important}#gpt .v4-tbl{font-size:9.5px!important}}
+</style>
 </head><body><div class="app">
 <nav><div class="lg">SC</div><a href="#/" title="Overview" data-r=""><span class=ni>◉</span><span class=nt>Overview</span></a><a href="#/equity" title="Equity" data-r="equity"><span class=ni>📈</span><span class=nt>Equity</span></a><a href="#/sports" title="By sport" data-r="sports"><span class=ni>🏈</span><span class=nt>By sport</span></a><a href="#/markets" title="Bet types" data-r="markets"><span class=ni>▥</span><span class=nt>Bet types</span></a><a href="#/positions" title="Positions" data-r="positions"><span class=ni>◔</span><span class=nt>Positions</span></a><a href="#/results" title="Results" data-r="results"><span class=ni>☰</span><span class=nt>Results</span></a><a href="#/dashboard" title="Dashboard" data-r="dashboard"><span class=ni>▦</span><span class=nt>Dashboard</span></a><a href="#/picks" title="Picks" data-r="picks"><span class=ni>⚑</span><span class=nt>Picks</span></a><a href="#/cashflow" title="Cash flow" data-r="cashflow"><span class=ni>$</span><span class=nt>Cash flow</span></a><a href="#/games" title="Games" data-r="games"><span class=ni>🏟</span><span class=nt>Games</span></a></nav>
 <main>

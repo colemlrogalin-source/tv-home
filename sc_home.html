@@ -167,6 +167,16 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
  .kpi .v{font-size:28px}
 }
 </style>
+<style id="v4-phone-fit">
+@media (max-width:480px){
+ .v4-tbl{font-size:10.5px!important}
+ .v4-tbl th,.v4-tbl td{padding:3px 3px!important}
+ .v4-tbl th{letter-spacing:0!important;font-size:9px!important}
+ .v4-tbl td:first-child,.v4-tbl th:first-child{white-space:normal!important}
+}
+
+@media (max-width:480px){.v4-tbl th, .v4-tbl td{padding-left:2px!important;padding-right:2px!important}.v4-tbl{font-size:9.5px!important}}
+</style>
 </head>
 <body>
 <div class="top">
@@ -517,8 +527,8 @@ render();refresh(true);schedule();
 <script id="sf-script">
 (function(){
 'use strict';
-var cur='all',LABEL={all:'All',sports:'Sports',non_sports:'Stocks'};
-try{var q=new URLSearchParams(location.search).get('slice');if(q&&/^(all|sports|non_sports)$/.test(q))cur=q;else{var s=localStorage.getItem('sf-slice');if(s&&/^(all|sports|non_sports)$/.test(s))cur=s}}catch(e){}
+var cur='sports',LABEL={all:'All',sports:'Sports',non_sports:'Stocks'};
+try{var q=new URLSearchParams(location.search).get('slice');if(q&&/^(all|sports|non_sports)$/.test(q))cur=q;/* v4: default Sports on load */}catch(e){}
 var FULL={all:'All',sports:'Sports',non_sports:'Stocks / Non-Sports'};
 var lastSig='',wasSlice=false;
 function fin(v){return v!=null&&v!==''&&isFinite(+v)}
@@ -596,6 +606,217 @@ function sfLoad(){var src=(typeof SRC!=='undefined'&&SRC)?SRC:null;var u=src?src
  fetch(u,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){SFD=j;apply()}}).catch(function(){})}
 setInterval(apply,1000);setInterval(sfLoad,15000);sfLoad();apply();
 window.sfSetSlice=function(k){cur=k;apply()};
+})();
+</script>
+<style id="v4-style">
+#v4-root{display:flex;flex-direction:column;gap:10px;margin-top:10px;grid-column:1/-1}
+.v4-card{border:1.6px solid #222;border-radius:10px;background:#fffdf8;padding:10px 12px;min-width:0}
+.v4-card h2{margin:0 0 6px;font-size:15px}
+.v4-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.v4-h span{font-size:11px;color:#555}
+.v4-g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.v4-g{border:1px solid #d8d2c2;border-radius:8px;padding:8px 10px;background:#faf7ef;min-width:0}
+.v4-lb{font-size:12px;font-weight:700;color:#333}
+.v4-big{font-size:26px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;margin:2px 0}
+.v4-sub{font-size:11.5px;color:#444;line-height:1.35;margin-top:3px}
+.v4-track{height:9px;border-radius:5px;background:#e6e0d2;overflow:hidden;margin-top:6px}
+.v4-track i{display:block;height:100%;border-radius:5px;transition:width .6s ease}
+.v4-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.v4-tw{overflow-x:auto}
+.v4-tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.v4-tbl th,.v4-tbl td{padding:4px 6px;border-bottom:1px solid #e3ddcf;text-align:left;white-space:nowrap}
+.v4-tbl th{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#666}
+.v4-tbl td.n,.v4-tbl th.n{text-align:right;font-variant-numeric:tabular-nums}
+.v4-sum td{font-weight:800;border-top:1.5px solid #222}
+.v4-pos{color:#0b7a32}.v4-neg{color:#b3263a}
+.v4-src{font-size:10.5px;color:#666;margin-top:6px;line-height:1.35}
+.v4-empty{padding:10px;border:1px dashed #999;border-radius:8px;color:#555;font-weight:600;background:#f6f3ea}
+.v4-pos,.v4-pn{font-weight:700}
+.v4-pos{border-bottom:1px solid #e3ddcf;padding:6px 0;color:inherit;font-weight:400}
+.v4-pn{font-size:13px}
+.v4-pm{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;margin-top:2px;font-variant-numeric:tabular-nums}
+.v4-tag{display:inline-block;font-size:10px;font-weight:700;padding:1px 6px;border-radius:5px;background:#e8e3d6;color:#333;margin-left:4px;white-space:nowrap}
+.v4-hold{background:#efe3ff;color:#4b2a7a;border:1px solid #b79ae0}
+#gpt .grok{display:none!important}
+#gpt .frame{grid-template-columns:136px minmax(0,1fr)!important}
+#gpt main.dash[data-sf]{display:flex!important;flex-direction:column;overflow-y:auto!important}
+#gpt main.dash[data-sf]>.r1,#gpt main.dash[data-sf]>.r2{flex:none}
+@media (max-width:700px){.v4-g3,.v4-grid{grid-template-columns:minmax(0,1fr)}.v4-big{font-size:22px}}
+</style>
+<style id="v4-phone-style">
+.sf-bar{grid-template-columns:76px minmax(0,1fr) max-content!important}
+.sf-bar b{white-space:nowrap!important}
+.sf-k{min-width:0;overflow:visible}
+.sf-k .v{white-space:nowrap}
+.sf-k .s{overflow-wrap:anywhere}
+@media (max-width:480px) and (orientation:portrait){
+ .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .kpi .v{font-size:26px!important}
+ .kpi .s{white-space:normal!important;overflow:visible!important}
+ .sf-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sf-k .v{font-size:21px}
+}
+#v4-root{color:inherit}
+.v4-card{background:var(--card,#fffdf8)}
+</style>
+<script id="v4-script">window.V4_KIND='phone';
+/* v4.0 panels (Dec 28, additive). Reads slices.v4 from the dashboard/phone feed. No hardcoded numbers. */
+(function(){
+'use strict';
+var KIND=window.V4_KIND||'desktop';
+function fin(v){return v!=null&&v!==''&&isFinite(+v)}
+function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function unit(){var S=data();return +(S&&S.slices&&S.slices.unit_usd)||50}
+function isU(){return typeof MODE!=='undefined'&&MODE==='U'}
+function money(v,signed){if(!fin(v))return 'no data';var n=+v,a=Math.abs(n),sg=n<0?'\u2212':(signed&&n>0?'+':'');if(isU())return sg+(Math.round(a/unit()*100)/100).toFixed(2)+'u';return sg+'$'+a.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function pct(v){return fin(v)?(+v>0?'+':+v<0?'\u2212':'')+Math.abs(+v).toFixed(2)+'%':'no data'}
+function cls(v){return !fin(v)||Math.round(+v*100)===0?'':+v>0?'v4-pos':'v4-neg'}
+function cents(v){return fin(v)?(Math.round(+v*1000)/10)+'\u00a2':'\u2014'}
+var CACHE=null, CACHE_T=0;
+function data(){
+ if(KIND==='phone'){return window.V4_FEED||null}
+ try{if(typeof D!=='undefined'&&D)return D}catch(e){}
+ return window.D||null
+}
+function loadPhone(){if(KIND!=='phone')return;var u='https://raw.githubusercontent.com/colemlrogalin-source/tv-home/schome/sc_home.json?t='+Date.now();
+ try{if(typeof SRC!=='undefined'&&SRC)u=SRC+'/sc_home.json?t='+Date.now()}catch(e){}
+ fetch(u,{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){window.V4_FEED=j;apply()}}).catch(function(){})}
+function bar(frac,color){var w=Math.max(0,Math.min(1,frac||0))*100;return '<div class="v4-track"><i style="width:'+w.toFixed(1)+'%;background:'+color+'"></i></div>'}
+function gauges(v){
+ var g=v.goal||{},t=v.today||{},o=v.open_risk||{};
+ var cur=g.sports_pnl_total, tgt=g.target;
+ var h='<section class="v4-card v4-gauges" id="v4-gauges"><div class="v4-h"><h2>v4.0 goal &amp; risk</h2><span>1u = '+money(unit())+'</span></div><div class="v4-g3">';
+ // goal
+ var prog=null; if(fin(cur)&&fin(tgt)&&+tgt!==0){prog=+cur<0?Math.min(1,Math.abs(+tgt)/Math.abs(+cur)):1}
+ var gap=g.gap_to_goal;
+ h+='<div class="v4-g"><div class="v4-lb">Dec 31 goal \u00b7 \u2212$1,000 (\u221220u)</div><div class="v4-big '+cls(cur)+'">'+money(cur,true)+'</div>'+
+  '<div class="v4-sub">Kalshi sports P&amp;L, realized '+money(g.sports_realized,true)+' + open '+money(g.sports_unrealized,true)+'</div>'+
+  bar(prog, g.met?'#1f9d55':'#c98a1b')+
+  '<div class="v4-sub">'+(g.met?'Goal met':'<b>'+money(gap)+'</b> ('+money(g.gap_to_goal_u)+') to gain to reach \u2212$1,000 by Dec 31')+'</div></div>';
+ // today vs stop
+ var td=t.sports_realized_today, stop=t.stop;
+ var used=(fin(td)&&+td<0&&fin(stop))?Math.abs(+td)/Math.abs(+stop):0;
+ h+='<div class="v4-g"><div class="v4-lb">Today vs \u22124u (\u2212$200) stop</div><div class="v4-big '+cls(td)+'">'+money(td,true)+'</div>'+
+  '<div class="v4-sub">Sports realized today (ET) \u00b7 '+(t.closed_today||0)+' closed</div>'+
+  bar(used, t.breached?'#d9364a':'#1f9d55')+
+  '<div class="v4-sub">'+(t.breached?'<b class="v4-neg">Stop hit</b>':'Room to stop <b>'+money(t.room_to_stop)+'</b>')+'</div></div>';
+ // open risk
+ var ar=o.active_desk_risk, cap=o.cap;
+ var holds=(o.personal_holds||[]).map(function(p){return esc((p.label||p.ticker).replace(' \u2014 MVP Winner',''))+' '+money(p.cost)+' \u00b7 '+esc(p.tag)}).join('; ');
+ h+='<div class="v4-g"><div class="v4-lb">Open slate risk vs 12u ($600) cap</div><div class="v4-big">'+money(ar)+'</div>'+
+  '<div class="v4-sub">Active desk plays: '+(o.active_desk_n||0)+' open \u00b7 '+(fin(o.pct_of_cap)?(+o.pct_of_cap).toFixed(1)+'% of cap':'no data')+'</div>'+
+  bar(fin(ar)&&fin(cap)?+ar/+cap:0, (fin(ar)&&fin(cap)&&+ar>+cap)?'#d9364a':'#1f9d55')+
+  '<div class="v4-sub">Personal hold beside it: '+(holds||'none')+'</div></div>';
+ h+='</div><div class="v4-src">Source: '+esc(v.source||'')+' \u00b7 as of '+esc(v.as_of||'')+' ET</div></section>';
+ return h
+}
+function table(title, rows, sumLabel, sumVal, basis){
+ var h='<section class="v4-card"><h2>'+title+'</h2><div class="v4-tw"><table class="v4-tbl"><tr><th></th><th class="n">N</th><th class="n">W\u2013L</th><th class="n">Wagered</th><th class="n">P&amp;L</th><th class="n">ROI</th></tr>';
+ h+=rows.map(function(r){return '<tr><td>'+esc(r.k)+'</td><td class="n">'+r.n+'</td><td class="n">'+r.w+'\u2013'+r.l+'</td><td class="n">'+money(r.wagered)+'</td><td class="n '+cls(r.pnl)+'">'+money(r.pnl,true)+'</td><td class="n '+cls(r.roi_pct)+'">'+pct(r.roi_pct)+'</td></tr>'}).join('');
+ h+='<tr class="v4-sum"><td>'+sumLabel+'</td><td class="n">'+rows.reduce(function(a,r){return a+r.n},0)+'</td><td></td><td></td><td class="n '+cls(sumVal)+'">'+money(sumVal,true)+'</td><td></td></tr>';
+ return h+'</table></div><div class="v4-src">'+esc(basis||'')+'</div></section>'
+}
+function fees(f){
+ if(!f)return '<section class="v4-card"><h2>Kalshi fee drag</h2><div class="v4-empty">no data</div></section>';
+ var nm={all:'All',sports:'Sports',non_sports:'Stocks / Non-Sports'};
+ var h='<section class="v4-card"><h2>Kalshi fee drag</h2><div class="v4-tw"><table class="v4-tbl"><tr><th></th><th class="n">Fees</th><th class="n">Wagered</th><th class="n">% of wagered</th></tr>';
+ ['all','sports','non_sports'].forEach(function(k){var x=f[k]||{};h+='<tr><td>'+nm[k]+'</td><td class="n">'+money(x.fees)+'</td><td class="n">'+money(x.wagered)+'</td><td class="n">'+(fin(x.pct_of_wagered)?(+x.pct_of_wagered).toFixed(2)+'%':'no data')+'</td></tr>'});
+ return h+'</table></div><div class="v4-src">Source: '+esc(f.source||'')+' \u00b7 '+(f.fills||0)+' fills \u00b7 closed through '+esc(f.as_of||'')+' ET</div></section>'
+}
+function live(L, slice){
+ if(!L)return '<section class="v4-card"><h2>Live open positions</h2><div class="v4-empty">no data</div></section>';
+ var rows=(L.rows||[]).filter(function(o){return slice==='all'||o.bucket===slice});
+ var h='<section class="v4-card"><h2>Live open positions \u00b7 bid / ask / cash-out</h2>';
+ if(!rows.length)h+='<div class="v4-empty">no open positions</div>';
+ rows.forEach(function(o){
+  h+='<div class="v4-pos"><div class="v4-pn">'+esc(o.label||o.ticker)+' <span class="v4-tag'+(o.personal_hold?' v4-hold':'')+'">'+esc(o.tag)+'</span></div>'+
+   '<div class="v4-pm"><span>'+esc(o.side)+' \u00b7 '+(fin(o.contracts)?(+o.contracts).toLocaleString('en-US',{maximumFractionDigits:2}):'no data')+' contracts \u00b7 cost '+money(o.cost)+'</span></div>'+
+   '<div class="v4-pm"><span>Bid <b>'+cents(o.bid)+'</b> \u00b7 Ask <b>'+cents(o.ask)+'</b></span><span>Cash-out at bid: <b>'+(o.cashout_at_bid!=null?money(o.cashout_at_bid):esc(o.cashout_note||'No public quote'))+'</b></span></div>'+
+   '<div class="v4-pm"><span>Mark value '+money(o.mark_value)+' \u00b7 <b class="'+cls(o.upnl)+'">'+money(o.upnl,true)+'</b></span><span>Resting sell: '+esc(o.resting_sell)+'</span></div></div>'});
+ return h+'<div class="v4-src">Rule 4 profit-lock: '+esc(L.rule4||'no data')+' \u00b7 Source: '+esc(L.source||'')+' \u00b7 as of '+esc(L.as_of||'')+' ET</div></section>'
+}
+function clv(c){
+ var h='<section class="v4-card"><h2>CLV &amp; conviction-tier ROI</h2>';
+ if(!c||c.status!=='ok'){h+='<div class="v4-empty">'+esc((c&&c.message)||'Awaiting CLV / conviction data in placed.csv')+'</div><div class="v4-src">Panel is wired to placed.csv columns conviction_score, fair_price, edge_c, closing_price, clv_c and fills in automatically once they are populated.'+(c&&c.reason?' ('+esc(c.reason)+')':'')+'</div>'}
+ else{
+  var k=c.clv||{};
+  function cents(v){return fin(v)?((+v>0?'+':'')+(+v).toFixed(2)+'\u00a2'):'\u2014'}
+  h+='<div class="v4-pm"><span>Avg CLV <b class="'+cls(k.avg_clv_c)+'">'+cents(k.avg_clv_c)+'</b> \u00b7 '+(k.n||0)+' bets with clv_c</span><span>Beat close <b>'+pct(k.pct_beating_close)+'</b> \u00b7 Push close <b>'+pct(k.pct_push_close)+'</b></span></div>';
+  var bs=k.by_sport||{}, sk=Object.keys(bs);
+  if(sk.length){h+='<div class="v4-tw"><table class="v4-tbl"><tr><th>CLV by sport</th><th class="n">N</th><th class="n">Avg CLV</th><th class="n">Beat close</th></tr>'+sk.map(function(s){var b=bs[s]||{};return '<tr><td>'+esc(s)+'</td><td class="n">'+(b.count_with_clv==null?'\u2014':b.count_with_clv)+'</td><td class="n '+cls(b.avg_clv_c)+'">'+cents(b.avg_clv_c)+'</td><td class="n">'+pct(b.pct_beating_close)+'</td></tr>'}).join('')+'</table></div>'}
+  var rows=c.conviction_tiers||[];
+  if(rows.length){h+='<div class="v4-tw"><table class="v4-tbl"><tr><th>Conviction tier</th><th class="n">N</th><th class="n">W\u2013L</th><th class="n">Risk</th><th class="n">P&amp;L</th><th class="n">ROI</th><th class="n">Avg CLV</th></tr>'+rows.map(function(r){var z=!r.n;return '<tr><td>'+esc(r.k)+'</td><td class="n">'+r.n+'</td><td class="n">'+r.w+'\u2013'+r.l+'</td><td class="n">'+(z?'\u2014':money(r.risk))+'</td><td class="n '+(z?'':cls(r.pnl))+'">'+(z?'\u2014':money(r.pnl,true))+'</td><td class="n '+(z?'':cls(r.roi_pct))+'">'+(z?'\u2014':pct(r.roi_pct))+'</td><td class="n '+cls(r.avg_clv_c)+'">'+cents(r.avg_clv_c)+'</td></tr>'}).join('')+'</table></div>'}
+  if(c.conviction_scored_n===0)h+='<div class="v4-src">conviction_score is empty on every row, so all bets sit in unscored.</div>';
+  h+='<div class="v4-src">Source: '+esc(c.source||'')+(c.as_of?' \u00b7 as of '+esc(c.as_of):'')+' \u00b7 '+esc(c.units||'cents; clv_c positive = beat the close')+'</div>';
+ }
+ return h+'</section>'
+}
+function currentSlice(){
+ if(KIND==='phone'){var p=document.getElementById('sf-panel');var b=document.querySelector('#sf-seg button[aria-pressed=true]');return b?b.dataset.sf:'all'}
+ var m=document.querySelector('#gpt main.dash');return (m&&m.dataset.sf)||'all'
+}
+function build(v,slice){
+ var h='';
+ if(slice==='sports')h+=gauges(v);
+ h+='<div class="v4-grid" id="v4-quant">';
+ if(slice==='sports'){
+  h+=table('ROI by pillar \u00b7 Sports closed', (v.pillars||{}).rows||[], 'Total = Sports realized', (v.pillars||{}).sum_pnl, (v.pillars||{}).basis);
+  h+=table('ROI by stake size \u00b7 Sports closed', (v.stake_buckets||{}).rows||[], 'Total = Sports realized', (v.stake_buckets||{}).sum_pnl, (v.stake_buckets||{}).basis);
+ }
+ h+=fees(v.fees);
+ h+=live(v.live_positions, slice);
+ if(slice==='sports')h+=clv(v.clv);
+ h+='</div>';
+ return h
+}
+var lastHtml='';
+function apply(){
+ var Dd=data(); if(!Dd||!Dd.slices||!Dd.slices.v4||Dd.slices.v4.reason)return;
+ var v=Dd.slices.v4;
+ var slice=currentSlice();
+ var host=null;
+ if(KIND==='phone'){
+  if(slice==='all'){var old=document.getElementById('v4-root');if(old)old.remove();var ot=document.getElementById('v4-top');if(ot)ot.remove();lastHtml='';return}
+  host=document.getElementById('sf-panel'); if(!host)return;
+ } else {
+  if(!homeOk())return;
+  var main=document.querySelector('#gpt main.dash'); if(!main)return;
+  if(slice==='all'){var old2=document.getElementById('v4-root');if(old2)old2.remove();var ot2=document.getElementById('v4-top');if(ot2)ot2.remove();lastHtml='';labelFix();return}
+  host=main;
+ }
+ var root=document.getElementById('v4-root');
+ if(!root||root.parentElement!==host){if(root)root.remove();root=document.createElement('div');root.id='v4-root';host.appendChild(root);lastHtml=''}
+ var top=document.getElementById('v4-top');
+ if(slice==='sports'){
+  if(!top||top.parentElement!==host){if(top)top.remove();top=document.createElement('div');top.id='v4-top';var hd=host.querySelector(KIND==='phone'?'.sf-kpis':'.hd');if(KIND==='phone'){if(hd)host.insertBefore(top,hd)}else if(hd)hd.insertAdjacentElement('afterend',top);else host.insertBefore(top,host.firstChild)}
+ } else if(top){top.remove();top=null}
+ if(root!==host.lastElementChild){host.appendChild(root)}
+ var html=build(v,slice)+'|'+isU()+'|'+slice;
+ if(html!==lastHtml){var full=build(v,slice);if(top){top.innerHTML=gauges(v);var qi=full.indexOf('<div class="v4-grid"');root.innerHTML=qi>=0?full.slice(qi):full}else root.innerHTML=full;lastHtml=html}
+ labelFix();
+}
+function homeOk(){return !location.hash||location.hash==='#/'}
+function labelFix(){
+ var slice=currentSlice();
+ if(KIND==='phone'){
+  var lb=document.querySelector('#sf-panel .sf-k .lb');if(lb&&slice==='sports'&&lb.textContent!=='Kalshi sports P&L')lb.textContent='Kalshi sports P&L';
+ } else {
+  var l2=document.querySelector('#gpt main.dash .r1 .lb');if(l2&&slice==='sports'&&l2.textContent!=='Kalshi sports P&L')l2.textContent='Kalshi sports P&L';
+  var h1=document.querySelector('#gpt main.dash .hd h1');if(h1&&slice==='sports'&&h1.textContent!=='HOMEBASE / KALSHI SPORTS P&L')h1.textContent='HOMEBASE / KALSHI SPORTS P&L';
+ }
+ // tag personal holds in existing open lists
+ var Dd=data(); var holds=((Dd&&Dd.slices&&Dd.slices.v4&&Dd.slices.v4.open_risk)||{}).personal_holds||[];
+ if(!holds.length)return;
+ var nodes=document.querySelectorAll(KIND==='phone'?'#sf-panel .sf-row span, .bet .ll, .bet':'#gpt .sf-opn, #gpt .sf-tbl td');
+ nodes.forEach(function(n){
+  if(n.querySelector&&n.querySelector('.v4-hold'))return;
+  var tx=n.childNodes.length&&n.firstChild&&n.firstChild.nodeType===3?n.firstChild.nodeValue:n.textContent;
+  if(/CJ Stroud/.test(tx||'')&&!/Personal Futures Hold/.test(n.textContent)){var s=document.createElement('span');s.className='v4-tag v4-hold';s.textContent='Personal Futures Hold';n.appendChild(s)}
+ });
+}
+setInterval(apply,1000);
+if(KIND==='phone'){setInterval(loadPhone,15000);loadPhone()}
+apply();
 })();
 </script>
 </body>
